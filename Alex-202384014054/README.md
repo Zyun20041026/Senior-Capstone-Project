@@ -134,3 +134,11 @@ flowchart LR
     says what to do when port 8765 is already in use, and accepts another
     port number (`node tools/serve.js 9000`). It also no longer crashes on a
     broken address, and it only serves files inside the game folder.
+* **Dec 8, 2026:** Checked the game on a phone-sized screen (375 × 812, in
+  the browser's mobile view), in English and Chinese:
+  - Found a problem: in English, the button bar at the bottom of a level is
+    wider than the screen, so the last buttons (Sound, 中文) were cut off and
+    nothing showed that the bar can be scrolled sideways. Chinese fits.
+  - Fix: the bar now fades out at the edge that has more buttons behind it,
+    so you can see there is more to scroll to (`js/game.js`,
+    `css/style.css`). It only shows when the buttons do not fit.

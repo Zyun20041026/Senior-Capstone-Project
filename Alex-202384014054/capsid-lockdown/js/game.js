@@ -152,6 +152,7 @@
     document.body.classList.toggle('mode-select', m === 'select');
     document.body.classList.toggle('mode-duel', m === 'duel');
     document.body.classList.remove('over');
+    showBarEdges();
   }
 
   // ------------------------------------------------------------ panel (coach, hints, mistakes)
@@ -1744,8 +1745,18 @@
     else if (name === 'focus') { focusOn = save.focus = !focusOn; store(); showFocus(); }
     else if (name === 'lang') LANG.toggle();
   }
-  function showSound() { el.snd.textContent = ZH ? '声音 ' + (save.sound ? '开' : '关') : 'Sound ' + (save.sound ? 'on' : 'off'); }
-  function showFocus() { el.foc.innerHTML = (ZH ? '聚焦 ' + (focusOn ? '开' : '关') : 'Focus ' + (focusOn ? 'on' : 'off')) + ' <kbd>V</kbd>'; el.foc.setAttribute('aria-pressed', focusOn ? 'true' : 'false'); }
+  function showSound() { el.snd.textContent = ZH ? '声音 ' + (save.sound ? '开' : '关') : 'Sound ' + (save.sound ? 'on' : 'off'); showBarEdges(); }
+  function showFocus() { el.foc.innerHTML = (ZH ? '聚焦 ' + (focusOn ? '开' : '关') : 'Focus ' + (focusOn ? 'on' : 'off')) + ' <kbd>V</kbd>'; el.foc.setAttribute('aria-pressed', focusOn ? 'true' : 'false'); showBarEdges(); }
+  // On a phone the button bar scrolls sideways when the buttons do not fit
+  // (in English they are too wide). Fade the edge that has more buttons
+  // behind it, so the player can see there is more to scroll to.
+  function showBarEdges() {
+    const bar = $('controls'), more = bar.scrollWidth - bar.clientWidth;
+    bar.classList.toggle('more-left', more > 1 && bar.scrollLeft > 1);
+    bar.classList.toggle('more-right', more > 1 && bar.scrollLeft < more - 1);
+  }
+  $('controls').addEventListener('scroll', showBarEdges, { passive: true });
+  window.addEventListener('resize', showBarEdges);
   document.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.act !== 'sound') audio.ui(); act(b.dataset.act); }));
   el.next.addEventListener('click', () => { audio.ui(); goNext(); });
   el.again.addEventListener('click', () => { audio.ui(); restart(); });

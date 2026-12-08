@@ -302,6 +302,10 @@ body.card-open #scale { visibility: hidden; }
   #controls { overflow-x: auto; scrollbar-width: none; }
   #controls::-webkit-scrollbar { display: none; }
   #controls .btn { flex: none; }
+  /* fade the side that has more buttons to scroll to (set in game.js) */
+  #controls.more-right { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+  #controls.more-left { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); }
+  #controls.more-left.more-right { -webkit-mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
   html[lang="en"] body.mode-select #title { max-width: calc(100% - 180px); }
   html[lang="en"] #controls .btn { letter-spacing: 0; padding: .6em .3em; }
   html[lang="en"] #controls .btn[data-short] { font-size: 0; }
