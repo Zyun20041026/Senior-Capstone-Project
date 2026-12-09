@@ -58,6 +58,7 @@ switches to Chinese. More detail, such as using another port:
 | Folder or file | What it is |
 | --- | --- |
 | `capsid-lockdown/` | my course project (start from `capsid-lockdown/index.html`, see above) |
+| `capsid-solid/` | Week 7 homework: a Java version of the game's rules that shows the five SOLID principles (see [capsid-solid/README.md](capsid-solid/README.md)) |
 | `AI_USE.md` | which AI tools and models I used, and for what |
 | `python/task_tracker.py` | Week 2 practice: a small Course Task Tracker in Python, v0.1 |
 | `html/Alex.html` | Week 2 practice: a short page about me and my project |
@@ -142,3 +143,18 @@ flowchart LR
   - Fix: the bar now fades out at the edge that has more buttons behind it,
     so you can see there is more to scroll to (`js/game.js`,
     `css/style.css`). It only shows when the buttons do not fit.
+* **Dec 9, 2026:** Homework from the class on OOP and SOLID ("write some
+  code in SOLID, push it on GitHub"): added [`capsid-solid/`](capsid-solid/),
+  a small Java proof of concept that uses the rules of Capsid Lockdown
+  (dose, flag, the numbers, misses):
+  - S: each class has one job (`Capsid` = rules, `TextDisplay` = printing,
+    `Game` = playing the moves).
+  - O: shapes are an interface (`CapsidShape`); a ring and a grid work
+    without any shape code in `Capsid` or `Game`.
+  - L: `ShapeCheck` tests the promises every shape must keep; a broken
+    "one-way" shape is caught.
+  - I: the capsid is split into `CapsidView` (read) and `CapsidControl`
+    (dose and flag); the display only gets the read part.
+  - D: `Game` only knows interfaces; `Main` creates the objects and passes
+    them in through the constructor.
+  - 9 tests (`java -cp out CapsidTest`), all passing on Java 17.
