@@ -9,19 +9,19 @@ import java.util.Set;
  * proteins and applies the rules. It does not print and it does not decide
  * which moves to make.
  *
- * D (Dependency Inversion): it works with any CapsidShape. The shape is
+ * D (Dependency Inversion): it works with any ICapsidShape. The shape is
  * given to it from outside (constructor injection), so this class never
  * says "new RingShape" or "new GridShape".
  */
-public class Capsid implements CapsidView, CapsidControl {
+public class Capsid implements ICapsidView, ICapsidControl {
     private enum State { HIDDEN, LOCKED, FLAGGED, EXPOSED }
 
-    private final CapsidShape shape;
+    private final ICapsidShape shape;
     private final boolean[] resistant;
     private final State[] state;
     private int misses = 0;
 
-    public Capsid(CapsidShape shape, Set<Integer> resistantProteins) {
+    public Capsid(ICapsidShape shape, Set<Integer> resistantProteins) {
         this.shape = shape;
         this.resistant = new boolean[shape.size()];
         this.state = new State[shape.size()];
@@ -32,7 +32,7 @@ public class Capsid implements CapsidView, CapsidControl {
         }
     }
 
-    // ---- CapsidControl
+    // ---- ICapsidControl
 
     @Override
     public void dose(int protein) {
@@ -53,7 +53,7 @@ public class Capsid implements CapsidView, CapsidControl {
         else if (state[protein] == State.FLAGGED) state[protein] = State.HIDDEN;
     }
 
-    // ---- CapsidView
+    // ---- ICapsidView
 
     @Override
     public String shapeName() {

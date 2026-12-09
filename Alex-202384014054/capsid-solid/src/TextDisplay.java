@@ -8,11 +8,11 @@
  *   [X]  a resistant protein that was dosed by mistake
  *
  * S (Single Responsibility): printing is its only job.
- * I (Interface Segregation): it only uses CapsidView, the read-only part.
+ * I (Interface Segregation): it only uses ICapsidView, the read-only part.
  */
-public class TextDisplay implements Display {
+public class TextDisplay implements IDisplay {
     @Override
-    public void show(CapsidView capsid, String message) {
+    public void show(ICapsidView capsid, String message) {
         StringBuilder boxes = new StringBuilder();
         StringBuilder numbers = new StringBuilder();
         for (int i = 0; i < capsid.size(); i++) {

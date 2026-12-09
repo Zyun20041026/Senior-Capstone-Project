@@ -11,7 +11,7 @@ import java.util.Set;
  */
 public class Main {
     public static void main(String[] args) {
-        Display display = new TextDisplay();
+        IDisplay display = new TextDisplay();
 
         // Ring of 8 proteins, resistant ones at 2 and 5.
         // Reasoning: protein 0 shows 0, so 1 and 7 are safe. Protein 1 shows 1
@@ -30,10 +30,10 @@ public class Main {
         System.out.println(ring && grid ? "Both capsids cleared." : "Something went wrong.");
     }
 
-    private static boolean run(CapsidShape shape, Set<Integer> resistant, List<Move> moves, Display display) {
+    private static boolean run(ICapsidShape shape, Set<Integer> resistant, List<Move> moves, IDisplay display) {
         List<String> problems = ShapeCheck.problems(shape);
         if (!problems.isEmpty()) {
-            System.out.println(shape.name() + " breaks the CapsidShape promises: " + problems);
+            System.out.println(shape.name() + " breaks the ICapsidShape promises: " + problems);
             return false;
         }
         System.out.println("=== " + shape.name() + " (shape check passed) ===");

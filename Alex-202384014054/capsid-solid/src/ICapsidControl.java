@@ -3,10 +3,10 @@
 /**
  * The two things a player can do to a capsid.
  *
- * I (Interface Segregation): this is kept apart from CapsidView, so code
+ * I (Interface Segregation): this is kept apart from ICapsidView, so code
  * that only reads never has to know about these methods.
  */
-public interface CapsidControl {
+public interface ICapsidControl {
     /** Lock a protein. Dosing a resistant protein is a miss. */
     void dose(int protein);
 

@@ -8,16 +8,16 @@ import java.util.List;
  * S (Single Responsibility): it only runs the moves in order. The rules are
  * in Capsid and the printing is in TextDisplay.
  *
- * D (Dependency Inversion): it only knows three interfaces (CapsidControl,
- * CapsidView and Display). Main creates the real objects and passes them
+ * D (Dependency Inversion): it only knows three interfaces (ICapsidControl,
+ * ICapsidView and IDisplay). Main creates the real objects and passes them
  * in through the constructor. This is called constructor injection.
  */
 public class Game {
-    private final CapsidControl control;
-    private final CapsidView view;
-    private final Display display;
+    private final ICapsidControl control;
+    private final ICapsidView view;
+    private final IDisplay display;
 
-    public Game(CapsidControl control, CapsidView view, Display display) {
+    public Game(ICapsidControl control, ICapsidView view, IDisplay display) {
         this.control = control;
         this.view = view;
         this.display = display;

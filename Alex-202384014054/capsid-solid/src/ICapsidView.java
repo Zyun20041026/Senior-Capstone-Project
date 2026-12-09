@@ -6,7 +6,7 @@
  * I (Interface Segregation): the display only needs to read, so it only
  * gets this small interface. It cannot dose or flag anything by mistake.
  */
-public interface CapsidView {
+public interface ICapsidView {
     String shapeName();
 
     int size();

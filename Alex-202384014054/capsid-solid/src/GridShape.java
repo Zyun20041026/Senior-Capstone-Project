@@ -7,10 +7,10 @@ import java.util.List;
  * Proteins in a flat grid, numbered row by row. Each one touches the
  * proteins above, below, left and right of it.
  *
- * This class was added after RingShape without changing Capsid or Game.
- * That is the Open/Closed principle in action.
+ * Capsid and Game have no grid code: this class can be added or removed
+ * without changing them. That is the Open/Closed principle in action.
  */
-public class GridShape implements CapsidShape {
+public class GridShape implements ICapsidShape {
     private final int columns;
     private final int rows;
 

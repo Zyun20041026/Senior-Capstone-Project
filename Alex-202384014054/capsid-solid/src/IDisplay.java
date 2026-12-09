@@ -7,6 +7,6 @@
  * console. A window or web page could implement it later, and Game would
  * not change.
  */
-public interface Display {
-    void show(CapsidView capsid, String message);
+public interface IDisplay {
+    void show(ICapsidView capsid, String message);
 }

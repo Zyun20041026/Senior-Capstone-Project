@@ -149,11 +149,11 @@ flowchart LR
   (dose, flag, the numbers, misses):
   - S: each class has one job (`Capsid` = rules, `TextDisplay` = printing,
     `Game` = playing the moves).
-  - O: shapes are an interface (`CapsidShape`); a ring and a grid work
+  - O: shapes are an interface (`ICapsidShape`); a ring and a grid work
     without any shape code in `Capsid` or `Game`.
   - L: `ShapeCheck` tests the promises every shape must keep; a broken
     "one-way" shape is caught.
-  - I: the capsid is split into `CapsidView` (read) and `CapsidControl`
+  - I: the capsid is split into `ICapsidView` (read) and `ICapsidControl`
     (dose and flag); the display only gets the read part.
   - D: `Game` only knows interfaces; `Main` creates the objects and passes
     them in through the constructor.

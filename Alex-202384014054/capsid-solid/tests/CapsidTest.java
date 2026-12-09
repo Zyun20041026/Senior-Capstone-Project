@@ -59,7 +59,7 @@ public class CapsidTest {
         check("cleared only when every normal protein is locked", !early && c.isCleared());
     }
 
-    // L: the shapes we ship keep the CapsidShape promises.
+    // L: the shapes we ship keep the ICapsidShape promises.
     static void goodShapesPassTheCheck() {
         check("ring and grid keep the shape promises",
                 ShapeCheck.problems(new RingShape(8)).isEmpty() && ShapeCheck.problems(new GridShape(4, 3)).isEmpty());
@@ -68,7 +68,7 @@ public class CapsidTest {
     // L: a shape where 0 touches 1 but 1 does not touch 0 breaks a promise,
     // so it must not be used in place of a real shape.
     static void brokenShapeFailsTheCheck() {
-        CapsidShape oneWay = new CapsidShape() {
+        ICapsidShape oneWay = new ICapsidShape() {
             public String name() { return "One-way"; }
             public int size() { return 2; }
             public int[] neighbours(int p) { return p == 0 ? new int[] { 1 } : new int[0]; }
@@ -79,7 +79,7 @@ public class CapsidTest {
     // O: a brand-new shape (a straight line) is added here, in the test,
     // and Capsid works with it without any change.
     static void newShapeWorksWithoutChangingCapsid() {
-        CapsidShape line = new CapsidShape() {
+        ICapsidShape line = new ICapsidShape() {
             public String name() { return "Line of 3"; }
             public int size() { return 3; }
             public int[] neighbours(int p) {
@@ -93,11 +93,11 @@ public class CapsidTest {
                 ShapeCheck.problems(line).isEmpty() && c.resistantAround(1) == 1 && c.resistantAround(0) == 0);
     }
 
-    // D: Game only knows the Display interface, so a fake display that just
+    // D: Game only knows the IDisplay interface, so a fake display that just
     // remembers the messages can be passed in instead of the console.
     static void gameWorksWithAnyDisplay() {
         List<String> messages = new ArrayList<>();
-        Display fake = (capsid, message) -> messages.add(message);
+        IDisplay fake = (capsid, message) -> messages.add(message);
         Capsid c = new Capsid(new RingShape(3), Set.of(0));
         boolean cleared = new Game(c, c, fake).play(List.of(Move.flag(0), Move.dose(1), Move.dose(2)));
         check("game works with any display", cleared && messages.get(messages.size() - 1).equals("Capsid locked down!"));

@@ -4,10 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Checks that a shape keeps the promises written in CapsidShape.
+ * Checks that a shape keeps the promises written in ICapsidShape.
  *
  * L (Liskov Substitution): a new shape can only replace another one safely
- * if it behaves the way CapsidShape promises. If a shape breaks a promise,
+ * if it behaves the way ICapsidShape promises. If a shape breaks a promise,
  * Capsid would show wrong numbers, so we check every shape before using it.
  */
 public final class ShapeCheck {
@@ -15,7 +15,7 @@ public final class ShapeCheck {
     }
 
     /** Returns the broken promises. An empty list means the shape is fine. */
-    public static List<String> problems(CapsidShape shape) {
+    public static List<String> problems(ICapsidShape shape) {
         List<String> found = new ArrayList<>();
         for (int a = 0; a < shape.size(); a++) {
             for (int b : shape.neighbours(a)) {
