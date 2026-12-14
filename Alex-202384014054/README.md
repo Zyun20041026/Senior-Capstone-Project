@@ -157,4 +157,12 @@ flowchart LR
     (dose and flag); the display only gets the read part.
   - D: `Game` only knows interfaces; `Main` creates the objects and passes
     them in through the constructor.
-  - 9 tests (`java -cp out CapsidTest`), all passing on Java 17.
+  - 9 tests (`java -cp out CapsidTest`), all passing.
+* **Dec 14, 2026:** Checked the SOLID homework again and fixed two problems:
+  - `Game` used an if/else for the kind of move, which breaks the
+    Open/Closed principle. Each move is now its own class (`DoseMove`,
+    `FlagMove`) behind the interface `IMove`, so a new move does not change
+    `Game`. A new test shows this (10 tests now).
+  - One move in the 3 x 3 grid was a guess. The moves are in a better order
+    now, and the program shows the total number of resistant proteins, so
+    every move after the first one can be worked out.

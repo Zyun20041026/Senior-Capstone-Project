@@ -92,6 +92,13 @@ public class Capsid implements ICapsidView, ICapsidControl {
     }
 
     @Override
+    public int resistantTotal() {
+        int count = 0;
+        for (boolean r : resistant) if (r) count++;
+        return count;
+    }
+
+    @Override
     public int misses() {
         return misses;
     }

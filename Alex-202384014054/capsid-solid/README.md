@@ -8,7 +8,8 @@
 
 This is a small text version of my course project,
 [Capsid Lockdown](../capsid-lockdown/), written in Java to practise the
-five SOLID design principles. The rules are the same as in the game:
+five SOLID design principles. It uses the main rules of the game (the real
+game also opens safe areas by itself and ends after three misses):
 
 - A virus shell (capsid) is made of proteins. A few of them are resistant.
 - When you **dose** a normal protein, it locks and shows a number: how many
@@ -18,8 +19,9 @@ five SOLID design principles. The rules are the same as in the game:
 - The capsid is cleared when every normal protein is locked.
 
 The program plays two capsids (a ring of 8 and a 3 x 3 grid) with fixed
-moves that follow from reading the numbers (the reasoning is in comments in
-`src/Main.java`), and prints every step.
+moves and prints every step. After the first dose, every move can be worked
+out from the numbers and the total number of resistant proteins. The
+reasoning is in the comments in `src/Main.java`.
 
 ## How to Run It
 
@@ -39,7 +41,7 @@ java -cp out CapsidTest
 ```
 
 The first command compiles everything into `out/`. The second plays the
-two capsids. The third runs 9 small tests and prints PASS or FAIL for each.
+two capsids. The third runs 10 small tests and prints PASS or FAIL for each.
 
 Part of the output of `Main`:
 
@@ -80,15 +82,23 @@ classDiagram
         <<interface>>
         show(view, message)
     }
+    class IMove {
+        <<interface>>
+        applyTo(control)
+        label()
+    }
     ICapsidShape <|.. RingShape
     ICapsidShape <|.. GridShape
     ICapsidView <|.. Capsid
     ICapsidControl <|.. Capsid
     IDisplay <|.. TextDisplay
+    IMove <|.. DoseMove
+    IMove <|.. FlagMove
     Capsid o-- ICapsidShape : given in constructor
     Game --> ICapsidControl
     Game --> ICapsidView
     Game --> IDisplay
+    Game ..> IMove : plays
     TextDisplay --> ICapsidView
     Main ..> Game : creates and connects
 ```
@@ -103,11 +113,13 @@ classDiagram
 | `src/Capsid.java` | the state of the proteins and the rules |
 | `src/IDisplay.java` | interface: show the game somewhere |
 | `src/TextDisplay.java` | show the game as text |
-| `src/Move.java` | one move: dose or flag a protein |
+| `src/IMove.java` | interface: one thing a player can do |
+| `src/DoseMove.java` | dose a protein |
+| `src/FlagMove.java` | flag a protein |
 | `src/Game.java` | play a list of moves in order |
 | `src/ShapeCheck.java` | check that a shape keeps the `ICapsidShape` promises |
 | `src/Main.java` | create the objects, connect them and play |
-| `tests/CapsidTest.java` | 9 tests, no library needed |
+| `tests/CapsidTest.java` | 10 tests, no library needed |
 
 ## Where Each SOLID Principle Is
 
@@ -122,9 +134,17 @@ change a rule, I only change `Capsid`.
 
 `ICapsidShape` is an interface. `Capsid` and `Game` work with any shape.
 `RingShape` and `GridShape` are separate classes, and neither `Capsid` nor
-`Game` has any code for a particular shape. The test `a new shape works without changing Capsid`
-adds a third shape, a straight line, inside the test file, and it works
-straight away. The code is open for new shapes and closed for changes.
+`Game` has any code for a particular shape.
+
+Moves work the same way. `Game` has no `if (dose) ... else (flag) ...`. It
+only calls `move.applyTo(...)`, and each `IMove` class knows what to do,
+like the payment classes in class, where each kind of payment knows how to
+pay.
+
+Two tests show this: `a new shape works without changing Capsid` adds a
+straight line, and `a new move works without changing Game` adds a move
+that flags two proteins at once. Both are written inside the test file. The
+code is open for extension and closed for modification.
 
 ### L: Liskov Substitution
 
@@ -144,8 +164,8 @@ it does not have to know about moves and cannot change the game by mistake.
 
 ### D: Dependency Inversion
 
-`Game` depends only on the interfaces `ICapsidControl`, `ICapsidView` and
-`IDisplay`. It never creates a real capsid or a real display. `Main` creates
+`Game` depends only on interfaces: `ICapsidControl`, `ICapsidView`,
+`IDisplay` and `IMove`. It never creates a real capsid or a real display. `Main` creates
 them and passes them in through the constructor (constructor injection).
 `Capsid` gets its `ICapsidShape` the same way. The test `game works with
 any display` passes a fake display that only remembers the messages, and
@@ -154,9 +174,9 @@ added later in the same way.
 
 ## Relationships
 
-- **Association:** `TextDisplay.show()` uses a `ICapsidView` only while it
+- **Association:** `TextDisplay.show()` uses an `ICapsidView` only while it
   prints; it does not keep it.
-- **Aggregation:** `Capsid` has a `ICapsidShape`, and `Game` has a
+- **Aggregation:** `Capsid` has an `ICapsidShape`, and `Game` has an
   `IDisplay`, but they are created outside and passed in, so they can live
   without the object that holds them.
 - **Composition:** the `state` and `resistant` arrays are created inside

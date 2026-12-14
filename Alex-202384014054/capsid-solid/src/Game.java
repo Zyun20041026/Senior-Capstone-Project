@@ -8,9 +8,12 @@ import java.util.List;
  * S (Single Responsibility): it only runs the moves in order. The rules are
  * in Capsid and the printing is in TextDisplay.
  *
- * D (Dependency Inversion): it only knows three interfaces (ICapsidControl,
- * ICapsidView and IDisplay). Main creates the real objects and passes them
- * in through the constructor. This is called constructor injection.
+ * O (Open/Closed): it never asks what kind of move it has. Each move knows
+ * how to do itself, so new moves do not change this class.
+ *
+ * D (Dependency Inversion): it only knows interfaces (ICapsidControl,
+ * ICapsidView, IDisplay and IMove). Main creates the real capsid and display
+ * and passes them in through the constructor (constructor injection).
  */
 public class Game {
     private final ICapsidControl control;
@@ -24,12 +27,11 @@ public class Game {
     }
 
     /** Returns true if the capsid was cleared. */
-    public boolean play(List<Move> moves) {
-        display.show(view, "Start: " + view.shapeName());
-        for (Move move : moves) {
-            if (move.kind() == Move.Kind.DOSE) control.dose(move.protein());
-            else control.flag(move.protein());
-            display.show(view, "After " + move + " (misses: " + view.misses() + ")");
+    public boolean play(List<IMove> moves) {
+        display.show(view, "Start: " + view.shapeName() + ", resistant proteins: " + view.resistantTotal());
+        for (IMove move : moves) {
+            move.applyTo(control);
+            display.show(view, "After " + move.label() + " (misses: " + view.misses() + ")");
             if (view.isCleared()) {
                 display.show(view, "Capsid locked down!");
                 return true;

@@ -21,6 +21,7 @@ public class CapsidTest {
         goodShapesPassTheCheck();
         brokenShapeFailsTheCheck();
         newShapeWorksWithoutChangingCapsid();
+        newMoveWorksWithoutChangingGame();
         gameWorksWithAnyDisplay();
         System.out.println(failed == 0 ? "All tests passed." : failed + " test(s) failed.");
         if (failed > 0) System.exit(1);
@@ -93,13 +94,25 @@ public class CapsidTest {
                 ShapeCheck.problems(line).isEmpty() && c.resistantAround(1) == 1 && c.resistantAround(0) == 0);
     }
 
+    // O: a brand-new kind of move (flag two proteins at once) is added here,
+    // in the test, and Game plays it without any change.
+    static void newMoveWorksWithoutChangingGame() {
+        IMove flagTwo = new IMove() {
+            public void applyTo(ICapsidControl capsid) { capsid.flag(0); capsid.flag(1); }
+            public String label() { return "flag 0 and 1"; }
+        };
+        Capsid c = new Capsid(new RingShape(4), Set.of(0, 1));
+        new Game(c, c, (capsid, message) -> { }).play(List.of(flagTwo));
+        check("a new move works without changing Game", c.isFlagged(0) && c.isFlagged(1) && !c.isFlagged(2));
+    }
+
     // D: Game only knows the IDisplay interface, so a fake display that just
     // remembers the messages can be passed in instead of the console.
     static void gameWorksWithAnyDisplay() {
         List<String> messages = new ArrayList<>();
         IDisplay fake = (capsid, message) -> messages.add(message);
         Capsid c = new Capsid(new RingShape(3), Set.of(0));
-        boolean cleared = new Game(c, c, fake).play(List.of(Move.flag(0), Move.dose(1), Move.dose(2)));
+        boolean cleared = new Game(c, c, fake).play(List.of(new FlagMove(0), new DoseMove(1), new DoseMove(2)));
         check("game works with any display", cleared && messages.get(messages.size() - 1).equals("Capsid locked down!"));
     }
 

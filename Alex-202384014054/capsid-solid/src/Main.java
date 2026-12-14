@@ -13,24 +13,30 @@ public class Main {
     public static void main(String[] args) {
         IDisplay display = new TextDisplay();
 
-        // Ring of 8 proteins, resistant ones at 2 and 5.
-        // Reasoning: protein 0 shows 0, so 1 and 7 are safe. Protein 1 shows 1
-        // and 0 is safe, so 2 is resistant. Protein 7 shows 0, so 6 is safe.
-        // Protein 6 shows 1 and 7 is safe, so 5 is resistant.
+        // Ring of 8, 2 resistant (2 and 5). The player knows the total, 2.
+        //   0 shows 0: both neighbours, 1 and 7, are safe.
+        //   1 shows 1: 0 is safe, so 2 is resistant.
+        //   7 shows 0: 6 is safe.
+        //   6 shows 1: 7 is safe, so 5 is resistant.
+        //   Both resistant proteins are found, so 3 and 4 are safe.
         boolean ring = run(new RingShape(8), Set.of(2, 5), List.of(
-                Move.dose(0), Move.dose(1), Move.flag(2), Move.dose(7),
-                Move.dose(6), Move.flag(5), Move.dose(3), Move.dose(4)), display);
+                new DoseMove(0), new DoseMove(1), new FlagMove(2), new DoseMove(7),
+                new DoseMove(6), new FlagMove(5), new DoseMove(3), new DoseMove(4)), display);
 
-        // 3 x 3 grid, resistant one in the middle (4).
-        // The same Game and Capsid code works with a different shape.
+        // 3 x 3 grid, 1 resistant (4, in the middle). The same Game and Capsid
+        // code works with a different shape.
+        //   0 shows 0: its neighbours 1 and 3 are safe.
+        //   1 shows 1: the resistant one is 2 or 4.
+        //   3 shows 1: the resistant one is 4 or 6.
+        //   There is only one, so it is 4, and all the others are safe.
         boolean grid = run(new GridShape(3, 3), Set.of(4), List.of(
-                Move.dose(0), Move.dose(1), Move.dose(2), Move.dose(3), Move.flag(4),
-                Move.dose(5), Move.dose(6), Move.dose(7), Move.dose(8)), display);
+                new DoseMove(0), new DoseMove(1), new DoseMove(3), new FlagMove(4), new DoseMove(2),
+                new DoseMove(5), new DoseMove(6), new DoseMove(7), new DoseMove(8)), display);
 
         System.out.println(ring && grid ? "Both capsids cleared." : "Something went wrong.");
     }
 
-    private static boolean run(ICapsidShape shape, Set<Integer> resistant, List<Move> moves, IDisplay display) {
+    private static boolean run(ICapsidShape shape, Set<Integer> resistant, List<IMove> moves, IDisplay display) {
         List<String> problems = ShapeCheck.problems(shape);
         if (!problems.isEmpty()) {
             System.out.println(shape.name() + " breaks the ICapsidShape promises: " + problems);

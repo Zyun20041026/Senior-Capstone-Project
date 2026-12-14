@@ -20,6 +20,9 @@ public interface ICapsidView {
     /** How many resistant proteins touch this one (the number the player reads). */
     int resistantAround(int protein);
 
+    /** How many proteins are resistant in total. The player is told this at the start. */
+    int resistantTotal();
+
     int misses();
 
     boolean isCleared();
