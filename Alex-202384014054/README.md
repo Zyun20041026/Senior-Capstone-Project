@@ -59,6 +59,7 @@ switches to Chinese. More detail, such as using another port:
 | --- | --- |
 | `capsid-lockdown/` | my course project (start from `capsid-lockdown/index.html`, see above) |
 | `capsid-solid/` | Week 7 homework: a Java version of the game's rules that shows the five SOLID principles (see [capsid-solid/README.md](capsid-solid/README.md)) |
+| `capsid-observer/` | Week 8 homework: the Observer design pattern in Java, using the game's rules (see [capsid-observer/README.md](capsid-observer/README.md)) |
 | `AI_USE.md` | which AI tools and models I used, and for what |
 | `python/task_tracker.py` | Week 2 practice: a small Course Task Tracker in Python, v0.1 |
 | `html/Alex.html` | Week 2 practice: a short page about me and my project |
@@ -166,3 +167,18 @@ flowchart LR
   - One move in the 3 x 3 grid was a guess. The moves are in a better order
     now, and the program shows the total number of resistant proteins, so
     every move after the first one can be worked out.
+* **Dec 16, 2026:** Homework SCP8 from the class on design patterns (choose
+  a pattern from iluwatar/java-design-patterns and implement it with my own
+  example): added [`capsid-observer/`](capsid-observer/), the **Observer**
+  pattern in Java:
+  - The subject is a capsid. When a protein is dosed, it sends an event
+    (locked, miss, cleared, lost) to every observer on its list.
+  - Three observers: `ScoreBoard`, `SoundEffects` and `MissAlarm`. The
+    capsid only knows their interface, `ICapsidObserver`.
+  - The demo removes the sound observer halfway, like turning the sound off.
+  - The README compares my classes with the iluwatar example (`Weather`,
+    `Orcs`, `Hobbits`) and notes what I learned, such as why the capsid
+    goes through a copy of the observer list.
+  - 10 tests (`java -cp out CapsidObserverTest`), all passing.
+  - I did not use Strategy for this homework, because `capsid-solid/`
+    already uses it (`IMove`, `ICapsidShape`).

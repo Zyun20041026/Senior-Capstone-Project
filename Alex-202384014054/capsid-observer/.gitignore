@@ -1,0 +1,5 @@
+# Alex 202384014054
+# Compiled Java classes (made by javac -d out)
+out/
+*.class
+.DS_Store
