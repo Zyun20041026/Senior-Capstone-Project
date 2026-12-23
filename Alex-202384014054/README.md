@@ -3,8 +3,44 @@
 # Capstone Project: Capsid Lockdown
 
 **Student:** Alex (Student ID: 202384014054)<br>
-**Project:** [`capsid-lockdown/`](capsid-lockdown/), version v0.1<br>
-**AI use:** I used Claude Code (Claude Fable 5.2 and Claude Opus 5.5). Details in [AI_USE.md](AI_USE.md).
+**Project:** [`capsid-lockdown/`](capsid-lockdown/), version v0.2<br>
+**AI use:** I used Claude Code (Claude Fable 5.2, Claude Opus 5.5 and Claude Opus 5.6). Details in [AI_USE.md](AI_USE.md).
+
+## This Week (Week 9, Dec 23, 2026)
+
+**Topic in class:** user interface (UI), API and data formats.<br>
+**What I did:** I took my answers to the three SCP9 questions and built them
+into my game. This is version v0.2.
+
+### My Answers, and Where They Are in the Game
+
+| SCP9 question | My answer | What changed in the game |
+| --- | --- | --- |
+| 1. How can you improve your UI/GUI? | Bigger text and buttons, stronger contrast, and full names on phones. | The smallest menu text went from 8.5 px to 12 px. Grey text is lighter. Virus names are never cut off. |
+| 2. What choices do you have for your data format? | JSON, XML, CSV, or a database like SQLite. My game uses JSON to save progress. | New **Save file** button: export the progress to a `.json` file and import it again. |
+| 3. Why would you choose one over the other? | JSON is small, easy to read, and works directly with JavaScript. XML is longer, CSV can't nest data well, and a database is too much for my small game. | The whole save is one short JSON file that a person can read. See the [example](capsid-lockdown/README.md#progress-file-json). |
+
+### Before and After (Phone Size)
+
+| Before (v0.1) | After (v0.2) |
+| --- | --- |
+| ![Before: small grey text, names cut off](capsid-lockdown/docs/week9-phone-before.jpg) | ![After: bigger and lighter text, full names](capsid-lockdown/docs/week9-phone-after.jpg) |
+
+### See It in One Minute
+
+1. Open the [game](https://zyun20041026.github.io/Senior-Capstone-Project/Alex-202384014054/capsid-lockdown/).
+2. Click **Save file** at the top, then **Export**. You get a `.json` file.
+3. Open that file in any text editor to see the format.
+4. Click **Import** and choose the file. A broken file is refused with a
+   reason, and the progress stays as it was.
+
+### Who Did What
+
+| Me (Alex) | Claude Code (Claude Opus 5.6) |
+| --- | --- |
+| Brought the three questions from class and asked for short, simple answers. | Helped me write the answers. |
+| Chose what to build this week: both the UI changes and the JSON save file. | Suggested these two parts, then wrote the code and the tests. |
+| Asked for this page to say what I said and to be clear and easy to read. | Wrote this page and checked the game at computer and phone size. |
 
 ## Project Idea
 
@@ -72,6 +108,7 @@ flowchart LR
     B --> GEN[tools/generate.js<br>+ solver in rules.js]
     GEN --> L[levels.js<br>60 proven layouts]
     L --> G[game.js<br>screens, input, hints]
+    G <--> S[save.js<br>progress file, JSON]
     G --> R[render.js<br>WebGL + Canvas]
     G --> A[audio.js<br>Web Audio]
 ```
@@ -182,3 +219,16 @@ flowchart LR
   - 10 tests (`java -cp out CapsidObserverTest`), all passing.
   - I did not use Strategy for this homework, because `capsid-solid/`
     already uses it (`IMove`, `ICapsidShape`).
+* **Dec 23, 2026 (Week 9):** Version v0.2, from the class on UI, API and data
+  formats. The short version is in [This Week](#this-week-week-9-dec-23-2026).
+  - **Easier to read:** no menu text is smaller than 12 px, and its colours have
+    a contrast of at least 4.5 : 1 (the WCAG AA level for normal text).
+  - **Full names:** long virus names go on to a second line. Before, a phone
+    showed "01 No...".
+  - **Layout fixes:** the virus list could break in a window about 900 px wide,
+    and the hint box covered part of the legend. Both are fixed. The buttons
+    of a long card now stay in view.
+  - **JSON progress file:** export and import, in the new file `js/save.js`.
+    It has three functions with a clear input and output, and does not touch
+    the screen, so it can be tested alone.
+  - 12 new tests (64 in total), all passing.

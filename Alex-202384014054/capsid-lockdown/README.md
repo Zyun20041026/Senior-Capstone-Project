@@ -2,7 +2,7 @@
 
 # Capsid Lockdown
 
-**Version:** v0.1 (Nov 17, 2026)<br>
+**Version:** v0.2 (Dec 23, 2026)<br>
 **Author:** Alex (Student ID: 202384014054)<br>
 **AI use:** most of the code was written with Claude Code. See [AI_USE.md](../AI_USE.md).<br>
 **Credits:** see [CREDITS.md](CREDITS.md).
@@ -99,6 +99,7 @@ cleared by antibodies and the virus breaks apart.
 | Restart with a new layout | `R` | Restart button |
 | Focus on one protein | `V` turns it on or off | Focus button |
 | Back to the virus list | `Esc` | Strains button |
+| Export or import your progress | Save file button on the virus list | Save button on the virus list |
 
 Stars: ★★★ no misses and no hints, ★★ one miss or a hint, ★ locked.
 
@@ -166,6 +167,60 @@ and prints win rates, which is how the numbers were tuned.
 The numbers in this mode are made up for play, not taken from real
 infections. The viruses are drawn about 100 times bigger than real scale.
 
+## Progress File (JSON)
+
+The browser keeps the progress on one device only. The **Save file** button on
+the virus list can export it to a file and import it again, for example to
+continue on another device.
+
+![The Save file card](docs/week9-save-file.jpg)
+
+An exported file looks like this:
+
+```json
+{
+  "format": "capsid-lockdown-save",
+  "version": 1,
+  "savedAt": "2026-12-23",
+  "tutorialDone": true,
+  "stars": {
+    "noro": 3,
+    "tmv": 2
+  },
+  "duel": {
+    "best": 1,
+    "plays": 4,
+    "wins": 1
+  }
+}
+```
+
+**Why JSON?**
+
+| Format | Good for | For this game |
+| --- | --- | --- |
+| **JSON** | small, nested data | **chosen**: short, readable, and JavaScript reads it without a library |
+| XML | documents with a lot of markup | longer for the same data |
+| CSV | tables with the same columns in each row | the save has data inside data (`stars`, `duel`), which does not fit one table |
+| Database (SQLite) | a lot of data or many users | too much for one player and one small file |
+
+**How it works.** `js/save.js` has three functions. Each one takes an input and
+returns an output, and none of them touches the screen:
+
+```mermaid
+flowchart LR
+    B[(Browser save)] -->|"pack()"| F[.json file]
+    F -->|"unpack()"| C{All values OK?}
+    C -->|no| X[Show the reason,<br>change nothing]
+    C -->|yes| M["merge()"]
+    M -->|better result<br>of each virus| B
+```
+
+- **A file can be broken or edited by hand**, so every value is checked first.
+  One bad value, such as 99 stars, refuses the whole file.
+- **An old file never removes stars**, because `merge()` keeps the better
+  result of each virus.
+
 ## No Level Needs a Guess
 
 The solver in `js/rules.js` only uses what the player can see. It has three
@@ -195,6 +250,7 @@ step.
 | `js/viruses.js` | the twelve viruses: shape, number of resistant proteins, difficulty, dossier text |
 | `js/levels.js` | **generated** by `tools/generate.js`: neighbour tables and five proven layouts per virus |
 | `js/duel.js` | rules of the experimental real-time mode |
+| `js/save.js` | the progress file: export, import and all the checks (JSON) |
 | `js/render.js` | drawing: 2D background, WebGL shell, 2D overlay |
 | `js/audio.js` | all sounds, made with Web Audio (no sound files) |
 | `js/game.js` | screens, input, tutorial, hints, win and loss, saving |
@@ -203,10 +259,12 @@ step.
 | `tools/validate.js` | checks all 60 layouts again and prints a difficulty table |
 | `tools/duel-sim.js` | plays the real-time mode with bots and prints win rates |
 | `tests/` | automated tests (`node:test`) |
+| `docs/` | screenshots for the README files |
 
 Progress is saved in the browser (`localStorage`), under
 `capsid-lockdown-v1` for the main game and `capsid-duel-v1` for the
-real-time mode. The language choice is saved under `capsid-lang`.
+real-time mode. Both are JSON text. The language choice is saved under
+`capsid-lang`.
 
 ## Tests
 
@@ -223,7 +281,8 @@ Inside the `capsid-lockdown` folder, `node --test tests/*.test.js` and
 
 The tests cover the rules, the solver (checked against brute force on small
 boards), all 60 layouts, the hints, the dossier text, the real-time mode
-(replay, waves, cells, macrophage, antibody cloud) and the language switch.
+(replay, waves, cells, macrophage, antibody cloud), the language switch, the
+progress file (also broken files) and the text size and contrast.
 
 ## Not Done Yet
 
