@@ -8,7 +8,7 @@
   'use strict';
   const { vec } = Capsid;
   const { mulMM, mulMV, axisAngle, cross, norm, scale, add, len, dot, tangent } = vec;
-  const LIST = CapsidViruses.LIST, LEVELS = CapsidLevels, Rules = CapsidRules, Duel = CapsidDuel;
+  const LIST = CapsidViruses.LIST, LEVELS = CapsidLevels, Rules = CapsidRules, Duel = CapsidDuel, SaveFile = CapsidSave;
   // English / Chinese: L(en, zh) gives the text for the current language (js/i18n.js); English is the default
   const LANG = I18N, L = LANG.L, ZH = LANG.zh;
   const nameOf = (v) => (ZH ? v.zh : v.name), formOf = (v) => (ZH ? v.form : v.formText);
@@ -268,6 +268,7 @@
         '<dt>Hint</dt><dd>' + (touch ? 'the “Hint” button' : 'H') + ': shows one step and the reason for it</dd>' +
         '<dt>Restart</dt><dd>' + (touch ? 'the “Restart” button' : 'R') + ': a new layout of resistant proteins</dd>' +
         '<dt>Focus</dt><dd>' + (touch ? 'the “Focus” button' : 'V') + ': when it is on, ' + (touch ? 'tapping' : 'pointing at') + ' a protein dims everything outside its ring of neighbours</dd>' +
+        '<dt>Save file</dt><dd>the “Save file” button on the virus list: keep your progress as a file, or load it on another device</dd>' +
         '<dt>Rating</dt><dd>★★★ no misses, no hints<br>★★ one miss or a hint<br>★ locked</dd>' +
         '</dl><p class="fine">' + FICTION + '</p>',
       actions: [{ label: 'Got it <kbd>ESC</kbd>', go: true, fn: closeCard }],
@@ -292,6 +293,7 @@
         '<dt>提示</dt><dd>' + (touch ? '“提示”按钮' : 'H') + '：指出一步并讲出依据</dd>' +
         '<dt>重来</dt><dd>' + (touch ? '“重来”按钮' : 'R') + '：换一种耐药蛋白分布</dd>' +
         '<dt>聚焦</dt><dd>' + (touch ? '“聚焦”按钮' : 'V') + '：开着时，' + (touch ? '点中' : '鼠标停在') + '一块蛋白上，它那一圈以外的蛋白会变暗</dd>' +
+        '<dt>存档</dt><dd>毒株列表上的“存档”按钮：把进度存成一个文件，也可以在另一台设备上读回来</dd>' +
         '<dt>评级</dt><dd>★★★ 零失误、不用提示<br>★★ 失误一次或用过提示<br>★ 锁定成功</dd>' +
         '</dl><p class="fine">' + FICTION + '</p>',
       actions: [{ label: '知道了 <kbd>ESC</kbd>', go: true, fn: closeCard }],
@@ -919,6 +921,79 @@
     el.front.classList.toggle('can', c >= 0 && actionFor(c, tool) !== 'none');
   }
 
+  // ------------------------------------------------------------ progress file (JSON)
+  // The browser keeps the save on one device only. Here the player can export it
+  // to a .json file and import it again. The file format and all the checks are
+  // in save.js; this part has the card, the download and the file picker.
+  const IDS = LIST.map((v) => v.id);
+  const FILE_ERROR = {
+    size: L('This file is too big to be a progress file.', '这个文件太大，不是进度文件。'),
+    json: L('This file is not valid JSON, so it may be damaged.', '这个文件不是有效的 JSON，可能已经损坏。'),
+    format: L('This is a JSON file, but not one from Capsid Lockdown.', '这是 JSON 文件，但不是衣壳锁定的进度文件。'),
+    version: L('This file comes from a different version of the game.', '这个文件来自另一个版本的游戏。'),
+    data: L('A value in this file is not possible in the game.', '文件里有游戏中不可能出现的数值。'),
+    read: L('The browser could not read this file.', '浏览器读不了这个文件。'),
+  };
+  function openSaveFile() {
+    const locked = strains.filter((s) => starsOf(s)).length, stars = strains.reduce((a, s) => a + starsOf(s), 0);
+    openCard('save', {
+      eyebrow: L('PROGRESS FILE', '存档 · PROGRESS FILE'), title: L('Keep your progress', '保存你的进度'), sub: 'JSON',
+      html:
+        '<p>' + L('Your progress is kept in this browser only. Export it to a file to keep a copy, or to continue on another device.',
+          '进度只存在这个浏览器里。导出成文件，可以留一份备份，也可以换一台设备接着玩。') + '</p>' +
+        '<dl><dt>' + L('Locked', '已锁定') + '</dt><dd>' + locked + L(' of ', ' / ') + strains.length + '</dd>' +
+        '<dt>' + L('Stars', '星级') + '</dt><dd>' + stars + L(' of ', ' / ') + strains.length * 3 + '</dd></dl>' +
+        '<p class="fine">' + L('Importing keeps the better result of each virus, so an old file never removes stars.',
+          '导入时，每种病毒都保留更好的成绩，所以旧文件不会让星星变少。') + '</p>' +
+        '<p class="status" role="status"></p>',
+      actions: [
+        { label: L('Export', '导出'), go: true, fn: exportSave },
+        { label: L('Import', '导入'), go: true, fn: importSave },
+        { label: L('Close', '关闭') + ' <kbd>ESC</kbd>', fn: closeCard },
+      ],
+    });
+  }
+  function saveStatus(text, bad) {
+    const p = cardKind === 'save' && el.cardBody.querySelector('.status');
+    if (!p) return toast(text);
+    p.textContent = text; p.classList.toggle('bad', !!bad);
+  }
+  const refuse = (error) => saveStatus(FILE_ERROR[error] + L(' Your progress was not changed.', '你的进度没有变。'), true);
+  function exportSave() {
+    const d = new Date(), date = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+    const url = URL.createObjectURL(new Blob([SaveFile.pack(save, dsave, IDS, date)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = 'capsid-lockdown-save-' + date + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    saveStatus(L('Exported: ', '已导出：') + a.download);
+  }
+  function importSave() {
+    const input = document.createElement('input');
+    input.type = 'file'; input.accept = '.json,application/json';
+    input.addEventListener('change', () => {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      if (file.size > SaveFile.MAX_CHARS * 4) return refuse('size');
+      file.text().then(applySave, () => refuse('read'));
+    });
+    input.click();
+  }
+  // Nothing is changed until the whole file has passed the checks in save.js.
+  function applySave(text) {
+    const got = SaveFile.unpack(text, IDS);
+    if (!got.ok) { refuse(got.error); return got; }
+    const m = SaveFile.merge(save, dsave, got.data);
+    save.stars = m.stars; save.coach = m.coach; store();
+    Object.assign(dsave, m.duel); storeDuel();
+    if (mode === 'select') refreshSelect();
+    if (cardKind === 'save') { openSaveFile(); el.card.style.animation = 'none'; }      // the same card with the new numbers
+    saveStatus(m.improved
+      ? L('Imported. Viruses with a better result: ', '已导入。成绩变好的病毒：') + m.improved
+      : L('Imported. You already had the same or better results.', '已导入。你现有的成绩一样好或更好。'));
+    return got;
+  }
+
   // ------------------------------------------------------------ strain list
   // The strains run across the whole width under the top band, in one or two
   // rows. On a narrow screen they come a page at a time.
@@ -977,11 +1052,22 @@
     if (mode !== 'select') return;
     const W = window.innerWidth, H = window.innerHeight, small = narrow(), n = tiles.length;
     const top = el.top.getBoundingClientRect();
-    const lab = small ? 44 : 56, gx = small ? 14 : 30, gy = small ? 20 : 24;
+    const gx = small ? 14 : 30, gy = small ? 12 : 20;
     let x0, x1, y0, y1, shapes;
     if (small) { x0 = 10; x1 = W - 10; y0 = top.bottom + 8; y1 = H - 56; shapes = [[2, 3], [3, 2], [2, 2]]; }
     else { x0 = Math.max(18, top.left * 0.5); x1 = W - x0; y0 = top.bottom + 18; y1 = H - Math.max(16, H * 0.03); shapes = [[n, 1], [Math.ceil(n / 2), 2]]; }
-    const sizeOf = (c, r) => Math.min((x1 - x0) / c - gx, (y1 - y0) / r - lab - gy);
+    // Long names wrap, so the text under a virus is as tall as it needs to be: measure it for each arrangement.
+    const wide = (c) => (small ? (x1 - x0) / c - 18 : Math.min((x1 - x0) / c - 22, 190));
+    const labels = {};
+    const lab = (c) => {
+      if (!labels[c]) {
+        let h = 0;
+        tiles.forEach((t) => { t.d.classList.remove('off'); t.d.style.width = Math.round(wide(c)) + 'px'; h = Math.max(h, t.d.offsetHeight); });
+        labels[c] = h + 8;
+      }
+      return labels[c];
+    };
+    const sizeOf = (c, r) => Math.min((x1 - x0) / c - gx, (y1 - y0) / r - lab(c) - gy);
     let best = shapes[0];
     if (sizeOf(shapes[1][0], shapes[1][1]) > sizeOf(best[0], best[1])) best = shapes[1];
     if (small && sizeOf(best[0], best[1]) < 72) best = shapes[2];        // three pages only when two leave the thumbnails tiny
@@ -1005,8 +1091,8 @@
       t.on = Math.floor(k / per) === page;
       t.d.classList.toggle('off', !t.on);
       if (!t.on) { t.hover = false; t.spin = 0; return; }
-      const j = k % per, c = j % cols, r = Math.floor(j / cols), lw = small ? cw - 18 : Math.min(cw - 22, Math.max(size, 176));
-      t.x = x0 + (c + 0.5) * cw; t.y = y0 + r * ch + (ch - lab) / 2; t.size = size;
+      const j = k % per, c = j % cols, r = Math.floor(j / cols), lw = small ? wide(cols) : Math.min(cw - 22, Math.max(size, wide(cols)));
+      t.x = x0 + (c + 0.5) * cw; t.y = y0 + r * ch + (ch - lab(cols)) / 2; t.size = size;
       t.d.style.left = Math.round(t.x - lw / 2) + 'px'; t.d.style.top = Math.round(t.y + size / 2 + 6) + 'px'; t.d.style.width = Math.round(lw) + 'px';
       t.hit.style.height = Math.round(size + 8) + 'px';
     });
@@ -1743,6 +1829,7 @@
     else if (name === 'select') { if (mode !== 'select') toSelect(); }
     else if (name === 'sound') { save.sound = !save.sound; if (mode !== 'duel') store(); audio.setEnabled(save.sound); showSound(); if (save.sound) audio.ui(); }
     else if (name === 'focus') { focusOn = save.focus = !focusOn; store(); showFocus(); }
+    else if (name === 'save') { if (cardKind === 'save') closeCard(); else if (mode === 'select') openSaveFile(); }
     else if (name === 'lang') LANG.toggle();
   }
   function showSound() { el.snd.textContent = ZH ? '声音 ' + (save.sound ? '开' : '关') : 'Sound ' + (save.sound ? 'on' : 'off'); showBarEdges(); }
@@ -1778,7 +1865,8 @@
     }
     if (k === '?' || k === '/') return act('help');
     if (k === 'm' || k === 'M') return act('sound');
-    if (mode === 'select') { if (k === 'Enter') el.start.click(); return; }
+    // Enter starts the next virus, unless a button has the focus (then Enter presses that button) or a card is open
+    if (mode === 'select') { if (k === 'Enter' && el.card.hidden && !(e.target.closest && e.target.closest('button'))) el.start.click(); return; }
     if (mode === 'duel') {
       if (k === 'p' || k === 'P' || k === ' ') { e.preventDefault(); act('pause'); }
       else if (k === 'r' || k === 'R') act('restart');
@@ -1833,7 +1921,7 @@
   // handle for browser testing
   window.__capsid = {
     get mode() { return mode; }, get phase() { return phase; }, get session() { return sess; }, get strain() { return cur; },
-    save, strains, enter, restart, toSelect, perform, actionFor, lookAt, view, cam,
+    save, applySave, strains, enter, restart, toSelect, perform, actionFor, lookAt, view, cam,
     cellAt: pickAt,
     get focus() { return focus; }, aim(c) { setHover(c); },
     where(i) { const L = cur.model.lay; return { x: L.x[i], y: L.y[i], vis: L.vis[i], face: L.face[i] }; },
